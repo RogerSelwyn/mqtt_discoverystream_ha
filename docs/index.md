@@ -62,7 +62,7 @@ Provides discovery & command support for:
 You can either use Marketplace or install the component manually:
 - **Marketplace** 
   - Add this repostory as a custom repository
-  - If needed search for and install GeniusHub Alt
+  - If needed search for and install MQTT DiscoveryStream Alt
 
 - **Manual** - Put the files from `/custom_components/mqtt_discoverystream_alt/` in your folder `<config directory>/custom_components/mqtt_discoverystream_alt`
 
