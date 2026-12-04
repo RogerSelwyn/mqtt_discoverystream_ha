@@ -52,8 +52,8 @@ from .const import (
     CONF_OFFLINE_STATUS,
     CONF_ONLINE_STATUS,
     CONF_TILDA,
-    CONF_UNIQUE_ENTITY_PREFIX,
     CONF_UNIQUE_DEVICE_PREFIX,
+    CONF_UNIQUE_ENTITY_PREFIX,
     CONF_UNIQUE_PREFIX,
     DOMAIN,
     OUTPUT_ENTITIES,
@@ -250,9 +250,7 @@ class Discovery:
                     config_device, device.sw_version, CONF_SW_VERSION
                 )
                 if device_prefix := self._conf.get(CONF_UNIQUE_DEVICE_PREFIX):
-                    config_device[CONF_IDENTIFIERS] = [
-                        f"{device_prefix}_device_{device.id}"
-                    ]
+                    config_device[CONF_IDENTIFIERS] = [f"{device_prefix}_{device.id}"]
                 else:
                     simple_entry_attribute(
                         config_device, device.connections, CONF_CONNECTIONS
