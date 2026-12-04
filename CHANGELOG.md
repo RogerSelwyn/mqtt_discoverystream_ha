@@ -1,5 +1,22 @@
 # Changelog
 
+## v3.9.0 (2026/12/04)
+### 🧰 Maintenance
+- [Remove hardcoded `_device`](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/1c97aaeb647f31a20868a29112d889cf31acf8ef) - @RogerSelwyn
+
+### 📚 Documentation
+- [Update to create separated docs](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/2349597100592925de98a43b190b7c00abc408f0) - @RogerSelwyn
+- [Correct text](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/33632d6e40157242f2cbf8a50071ad68ae39886a) - @RogerSelwyn
+
+### ✅ Test
+- [Remove sourcery check from PR](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/6a5a439df767b2f290dd061320b6e306d7bf4eb5) - @RogerSelwyn
+
+### 🔖 Release
+- [Release 3.9.0](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/ad3926f8457e9c99110353a7b833c87c5e71d198) - @RogerSelwyn
+
+
+
+
 ## v3.8.3 (2026/12/04)
 ### 🧰 Maintenance
 - [Use core renovate config](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/8467b06b41347ff17de89c19983c24285fd15d65) - @RogerSelwyn
