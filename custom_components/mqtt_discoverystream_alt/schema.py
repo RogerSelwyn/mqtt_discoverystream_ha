@@ -31,6 +31,7 @@ from .const import (
     CONF_RETAIN_STATE,
     CONF_STALE_AFTER,
     CONF_UNIQUE_ENTITY_PREFIX,
+    CONF_UNIQUE_DEVICE_PREFIX,
     CONF_UNIQUE_PREFIX,
     DEFAULT_REFRESH_TIME,
     DEFAULT_RETAIN,
@@ -72,6 +73,7 @@ BASE_SCHEMA = {
     probatio.Optional(CONF_RETAIN_STATE, default=DEFAULT_RETAIN): cv.boolean,
     probatio.Optional(CONF_UNIQUE_PREFIX, default="mqtt"): cv.string,
     probatio.Optional(CONF_UNIQUE_ENTITY_PREFIX): cv.string,
+    probatio.Optional(CONF_UNIQUE_DEVICE_PREFIX): cv.string,
     probatio.Optional(
         CONF_REPUBLISH_TIME, default=DEFAULT_REFRESH_TIME
     ): cv.time_period,
