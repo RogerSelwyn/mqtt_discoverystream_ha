@@ -75,7 +75,7 @@ class DiscoveryItem(DiscoveryEntity):
         config[CONF_MODE_STATE_TOPIC] = build_topic(
             WaterHeaterStateAttribute.OPERATION_MODE
         )
-        if WaterHeaterStateAttribute.TEMPERATURE_UNIT in attributes:
+        if WaterHeaterCapabilityAttribute.TEMPERATURE_UNIT in attributes:
             config[CONF_TEMPERATURE_UNIT] = get_temperature_unit(self._hass, attributes)
 
     async def async_publish_state(self, new_state, mybase):

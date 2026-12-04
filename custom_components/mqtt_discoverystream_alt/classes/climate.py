@@ -181,7 +181,7 @@ class DiscoveryItem(DiscoveryEntity):
             config[CONF_TEMP_HIGH_STATE_TOPIC] = build_topic(
                 ClimateEntityStateAttribute.TARGET_TEMP_HIGH
             )
-        if ClimateEntityStateAttribute.TEMPERATURE_UNIT in attributes:
+        if ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT in attributes:
             config[CONF_TEMPERATURE_UNIT] = get_temperature_unit(self._hass, attributes)
 
     async def async_publish_state(self, new_state, mybase):
