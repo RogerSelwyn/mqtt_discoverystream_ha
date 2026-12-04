@@ -9,9 +9,9 @@
 - [update astral-sh/setup-uv action to v10.4.0 (#125)](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/efb43a8391b0619bb8e9c8d89f12047e0baebe2c) - @renovate[bot]
 - [update astral-sh/setup-uv action to v10.4.1 (#128)](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/99789adbbb57502aa2e41cd0381cdbc5a33f1f84) - @renovate[bot]
 - [update astral-sh/setup-uv action to v10.4.2 (#129)](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/d7f1c5a36c1905ba166fa40d335ebc0d5de149db) - @renovate[bot]
+- [Bump HA core to 2026.12.0](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/682a6f302ad80e7fa45b3b413317ac007a7e9fff) - @RogerSelwyn
 
 ### 🔖 Release
-- [Bump HA core to 2026.12.0](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/682a6f302ad80e7fa45b3b413317ac007a7e9fff) - @RogerSelwyn
 - [Release v3.8.3](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/804decb883538d0428b0485c30e14f4ecab43261) - @RogerSelwyn
 
 
