@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.9.1 (2026/12/08)
+### 🧰 Maintenance
+- [Return true from callback](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/0014dca74c008e8abd3f68da9be7c77309f2b078) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v3.9.1](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/8be337b866b9d7badda029f9103e4009fe80f306) - @RogerSelwyn
+
+
+
+
 ## v3.9.0 (2026/12/04)
 ### ✨ Enhancements
 - [Add optional unique_device_prefix for device isolation](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/pull/127) - @S1146468
