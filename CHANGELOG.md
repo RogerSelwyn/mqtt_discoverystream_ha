@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.9.2 (2026/12/08)
+### 🐛 Fixes
+- [Fix entity name not stripped when device has a user-defined name](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/284dc8c9c2c9b797cb32fb4a21286b4c159a8dcb) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v3.9.2](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/9ec4a2d91ca4ccb3248bb52b4f6dbf32327cdfb5) - @RogerSelwyn
+
+
+
+
 ## v3.9.1 (2026/12/08)
 ### 🧰 Maintenance
 - [Return true from callback](https://github.com/RogerSelwyn/mqtt_discoverystream_ha/commit/0014dca74c008e8abd3f68da9be7c77309f2b078) - @RogerSelwyn
