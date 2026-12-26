@@ -4,12 +4,20 @@ from dataclasses import dataclass, field
 import logging
 from typing import Any
 
+from homeassistant.components.date import DOMAIN as DATE_DOMAIN
+from homeassistant.components.datetime import DOMAIN as DATETIME_DOMAIN
+from homeassistant.components.input_datetime import (
+    CONF_HAS_DATE,
+    CONF_HAS_TIME,
+    DOMAIN as INPUT_DATETIME_DOMAIN,
+)
 from homeassistant.components.mqtt.abbreviations import (  # pylint: disable=home-assistant-component-root-import
     ABBREVIATIONS,
     DEVICE_ABBREVIATIONS,
     ORIGIN_ABBREVIATIONS,
 )
 from homeassistant.components.mqtt.const import CONF_AVAILABILITY, CONF_ORIGIN  # pylint: disable=home-assistant-component-root-import
+from homeassistant.components.time import DOMAIN as TIME_DOMAIN
 from homeassistant.const import CONF_DEVICE, CONF_TEMPERATURE_UNIT
 from homeassistant.core import HomeAssistant
 
@@ -57,7 +65,27 @@ class EntityInfo:
     mycommand: str = field(init=True, repr=True)
     attributes: str = field(init=True, repr=True)
     mybase: str = field(init=True, repr=True)
-    entity_id: str = field(init=True, repr=True)
+    entity_input: str = field(init=True, repr=False)
+    entity_id: str = field(init=False, repr=True)
+
+    def __post_init__(self) -> None:
+        """Handle input type."""
+        ent_parts = self.entity_input.split(".")
+        if (
+            not self.entity_input.startswith("input_")
+            or ent_parts[0] != INPUT_DATETIME_DOMAIN
+        ):
+            self.entity_id = self.entity_input
+            return
+
+        if self.attributes.get(CONF_HAS_DATE) and self.attributes.get(CONF_HAS_TIME):
+            ent_type = DATETIME_DOMAIN
+        elif self.attributes.get(CONF_HAS_DATE):
+            ent_type = DATE_DOMAIN
+        else:
+            ent_type = TIME_DOMAIN
+
+        self.entity_id = self.entity_input.replace(ent_parts[0], ent_type)
 
 
 def add_config_command(config, entity_info: EntityInfo, confname, confvalue):
