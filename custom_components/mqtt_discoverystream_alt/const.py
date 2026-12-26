@@ -12,7 +12,6 @@ from homeassistant.components.script import DOMAIN as SCRIPT_DOMAIN
 from homeassistant.components.tag import DOMAIN as TAG_DOMAIN
 from homeassistant.const import Platform
 
-ATTR_COLOR = "color"  # pylint: disable=invalid-name
 ATTR_H = "h"
 ATTR_S = "s"
 ATTR_X = "x"
@@ -22,9 +21,8 @@ ATTR_G = "g"
 ATTR_B = "b"
 
 ATTR_ATTRIBUTES = "attributes"
-ATTR_COLOR = "color"  # pylint: disable=invalid-name
+ATTR_COLOR = "color"
 ATTR_CONFIG = "config"
-ATTR_DATETIME = "datetime"
 ATTR_INSTALL = "install"
 ATTR_JSON = "JSON"
 ATTR_MODE = "mode"
@@ -150,5 +148,3 @@ OUTPUT_ENTITIES = {
     SCRIPT_DOMAIN: Platform.BUTTON,
     TAG_DOMAIN: Platform.SENSOR,
 }
-
-SERVICE_SET_DATETIME = "set_datetime"

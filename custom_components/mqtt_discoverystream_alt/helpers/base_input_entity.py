@@ -2,42 +2,39 @@
 
 import logging
 
-from homeassistant.components.button import SERVICE_PRESS
+from homeassistant.components.button import ButtonService
+from homeassistant.components.date import DateService, DateServiceArgument
+from homeassistant.components.datetime import DateTimeService, DateTimeServiceArgument
 from homeassistant.components.input_datetime import (
     CONF_HAS_DATE,
     CONF_HAS_TIME,
     DOMAIN as INPUT_DATETIME_DOMAIN,
+    InputDatetimeService,
 )
 from homeassistant.components.mqtt.const import (  # pylint: disable=home-assistant-component-root-import
     CONF_COMMAND_TOPIC,
-    CONF_MAX,
-    CONF_MIN,
-    CONF_PATTERN,
     CONF_PAYLOAD_PRESS,
     CONF_STATE_TOPIC,
     CONF_STEP,
 )
-from homeassistant.components.number import (
-    ATTR_MAX,
-    ATTR_MIN,
-    ATTR_STEP,
-    ATTR_VALUE,
-    SERVICE_SET_VALUE,
+from homeassistant.components.mqtt.number import CONF_MAX, CONF_MIN
+from homeassistant.components.mqtt.text import CONF_PATTERN
+from homeassistant.components.number import NumberService, NumberServiceArgument
+from homeassistant.components.select import SelectService, SelectServiceArgument
+from homeassistant.components.switch import SwitchService
+from homeassistant.components.text import (
+    TextEntityCapabilityAttribute,
+    TextService,
+    TextServiceArgument,
 )
-from homeassistant.components.select import ATTR_OPTION, ATTR_OPTIONS
-from homeassistant.components.text import ATTR_PATTERN
+from homeassistant.components.time import TimeService, TimeServiceArgument
 from homeassistant.const import (
-    ATTR_DATE,
     ATTR_ENTITY_ID,
     ATTR_STATE,
-    ATTR_TIME,
     CONF_MODE,
     CONF_OPTIONS,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_SELECT_OPTION,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     STATE_UNKNOWN,
@@ -46,13 +43,11 @@ from homeassistant.const import (
 from homeassistant.util import dt as dt_util
 
 from ..const import (
-    ATTR_DATETIME,
     ATTR_MODE,
     COMMAND_SET,
     COMMAND_SET_DATE,
     COMMAND_SET_DATETIME,
     COMMAND_SET_TIME,
-    SERVICE_SET_DATETIME,
 )
 from ..utils import EntityInfo, add_config_command
 from .base_entity import DiscoveryEntity
@@ -81,7 +76,9 @@ class ButtonDiscoveryEntity(DiscoveryEntity):
         service_payload = {
             ATTR_ENTITY_ID: f"{domain}.{entity}",
         }
-        await self._hass.services.async_call(domain, SERVICE_PRESS, service_payload)
+        await self._hass.services.async_call(
+            domain, ButtonService.PRESS, service_payload
+        )
 
 
 class DateTimeDiscoveryEntity(DiscoveryEntity):
@@ -129,20 +126,21 @@ class DateTimeDiscoveryEntity(DiscoveryEntity):
             ATTR_ENTITY_ID: f"{domain}.{entity}",
         }
         if command == COMMAND_SET_DATETIME:
-            service_payload[ATTR_DATETIME] = msg.payload
+            service_payload[DateTimeServiceArgument.DATETIME] = msg.payload
+            service = DateTimeService.SET_VALUE
         elif command == COMMAND_SET_DATE:
-            service_payload[ATTR_DATE] = msg.payload
+            service_payload[DateServiceArgument.DATE] = msg.payload
+            service = DateService.SET_VALUE
         elif command == COMMAND_SET_TIME:
-            service_payload[ATTR_TIME] = msg.payload
+            service_payload[TimeServiceArgument.TIME] = msg.payload
+            service = TimeService.SET_VALUE
 
         if self.PLATFORM == INPUT_DATETIME_DOMAIN:
             await self._hass.services.async_call(
-                domain, SERVICE_SET_DATETIME, service_payload
+                domain, InputDatetimeService.SET, service_payload
             )
         else:
-            await self._hass.services.async_call(
-                domain, SERVICE_SET_VALUE, service_payload
-            )
+            await self._hass.services.async_call(domain, service, service_payload)
 
     def translate_entity_type(self, entity_id, attributes=None):
         """Translate the entity type to the output type."""
@@ -165,10 +163,10 @@ class NumberDiscoveryEntity(DiscoveryEntity):
     def build_config(self, config, entity_info: EntityInfo):
         """Build the config for a number."""
         add_config_command(config, entity_info, CONF_COMMAND_TOPIC, COMMAND_SET)
-        config[CONF_MAX] = entity_info.attributes[ATTR_MAX]
-        config[CONF_MIN] = entity_info.attributes[ATTR_MIN]
-        config[CONF_MODE] = entity_info.attributes[ATTR_MODE]
-        config[CONF_STEP] = entity_info.attributes[ATTR_STEP]
+        config[CONF_MAX] = entity_info.attributes[NumberServiceArgument.MAX]
+        config[CONF_MIN] = entity_info.attributes[NumberServiceArgument.MIN]
+        config[CONF_MODE] = entity_info.attributes[NumberServiceArgument.MODE]
+        config[CONF_STEP] = entity_info.attributes[NumberServiceArgument.STEP]
 
     async def _async_handle_message(self, msg):
         """Handle a message for a number."""
@@ -180,9 +178,11 @@ class NumberDiscoveryEntity(DiscoveryEntity):
 
         service_payload = {
             ATTR_ENTITY_ID: f"{domain}.{entity}",
-            ATTR_VALUE: msg.payload,
+            NumberServiceArgument.VALUE: msg.payload,
         }
-        await self._hass.services.async_call(domain, SERVICE_SET_VALUE, service_payload)
+        await self._hass.services.async_call(
+            domain, NumberService.SET_VALUE, service_payload
+        )
 
 
 class SelectDiscoveryEntity(DiscoveryEntity):
@@ -190,8 +190,8 @@ class SelectDiscoveryEntity(DiscoveryEntity):
 
     def build_config(self, config, entity_info: EntityInfo):
         """Build the config for a select."""
-        if ATTR_OPTIONS in entity_info.attributes:
-            config[CONF_OPTIONS] = entity_info.attributes[ATTR_OPTIONS]
+        if SelectServiceArgument.OPTIONS in entity_info.attributes:
+            config[CONF_OPTIONS] = entity_info.attributes[SelectServiceArgument.OPTIONS]
         add_config_command(config, entity_info, CONF_COMMAND_TOPIC, COMMAND_SET)
 
     async def _async_handle_message(self, msg):
@@ -204,10 +204,10 @@ class SelectDiscoveryEntity(DiscoveryEntity):
 
         service_payload = {
             ATTR_ENTITY_ID: f"{domain}.{entity}",
-            ATTR_OPTION: msg.payload,
+            SelectServiceArgument.OPTION: msg.payload,
         }
         await self._hass.services.async_call(
-            domain, SERVICE_SELECT_OPTION, service_payload
+            domain, SelectService.SELECT_OPTION, service_payload
         )
 
 
@@ -230,11 +230,11 @@ class SwitchDiscoveryEntity(DiscoveryEntity):
 
         if msg.payload == STATE_ON:
             await self._hass.services.async_call(
-                domain, SERVICE_TURN_ON, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
+                domain, SwitchService.TURN_ON, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
             )
         elif msg.payload == STATE_OFF:
             await self._hass.services.async_call(
-                domain, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
+                domain, SwitchService.TURN_OFF, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
             )
         else:
             self.command_error(command, msg.payload, entity)
@@ -271,11 +271,13 @@ class TextDiscoveryEntity(DiscoveryEntity):
     def build_config(self, config, entity_info: EntityInfo):
         """Build the config for a text."""
         add_config_command(config, entity_info, CONF_COMMAND_TOPIC, COMMAND_SET)
-        config[CONF_MAX] = entity_info.attributes[ATTR_MAX]
-        config[CONF_MIN] = entity_info.attributes[ATTR_MIN]
+        config[CONF_MAX] = entity_info.attributes[TextEntityCapabilityAttribute.MAX]
+        config[CONF_MIN] = entity_info.attributes[TextEntityCapabilityAttribute.MIN]
         config[CONF_MODE] = entity_info.attributes[ATTR_MODE]
-        if entity_info.attributes[ATTR_PATTERN]:
-            config[CONF_PATTERN] = entity_info.attributes[ATTR_PATTERN]
+        if entity_info.attributes[TextEntityCapabilityAttribute.PATTERN]:
+            config[CONF_PATTERN] = entity_info.attributes[
+                TextEntityCapabilityAttribute.PATTERN
+            ]
 
     async def async_publish_state(self, new_state, mybase):
         """Publish the state for a text."""
@@ -295,9 +297,11 @@ class TextDiscoveryEntity(DiscoveryEntity):
 
         service_payload = {
             ATTR_ENTITY_ID: f"{domain}.{entity}",
-            ATTR_VALUE: msg.payload,
+            TextServiceArgument.VALUE: msg.payload,
         }
-        await self._hass.services.async_call(domain, SERVICE_SET_VALUE, service_payload)
+        await self._hass.services.async_call(
+            domain, TextService.SET_VALUE, service_payload
+        )
 
 
 def _is_datetime(attributes):

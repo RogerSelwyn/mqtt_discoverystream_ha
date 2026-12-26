@@ -3,10 +3,10 @@
 import logging
 
 from homeassistant.components.cover import (
-    ATTR_POSITION,
-    ATTR_TILT_POSITION,
     CoverEntityFeature,
     CoverEntityStateAttribute,
+    CoverService,
+    CoverServiceArgument,
 )
 from homeassistant.components.mqtt.const import (  # pylint: disable=home-assistant-component-root-import
     CONF_COMMAND_TOPIC,
@@ -22,16 +22,7 @@ from homeassistant.components.mqtt.cover import (  # pylint: disable=home-assist
     DEFAULT_PAYLOAD_OPEN,
     DEFAULT_PAYLOAD_STOP,
 )
-from homeassistant.const import (
-    ATTR_ENTITY_ID,
-    ATTR_SUPPORTED_FEATURES,
-    SERVICE_CLOSE_COVER,
-    SERVICE_OPEN_COVER,
-    SERVICE_SET_COVER_POSITION,
-    SERVICE_SET_COVER_TILT_POSITION,
-    SERVICE_STOP_COVER,
-    Platform,
-)
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, Platform
 
 from ..const import ATTR_ATTRIBUTES, COMMAND_SET, COMMAND_SET_POSITION, COMMAND_SET_TILT
 from ..helpers.base_entity import DiscoveryEntity
@@ -96,25 +87,25 @@ class DiscoveryItem(DiscoveryEntity):
         if command == COMMAND_SET:
             if msg.payload == DEFAULT_PAYLOAD_OPEN:
                 await self._hass.services.async_call(
-                    domain, SERVICE_OPEN_COVER, service_payload
+                    domain, CoverService.OPEN, service_payload
                 )
             elif msg.payload == DEFAULT_PAYLOAD_CLOSE:
                 await self._hass.services.async_call(
-                    domain, SERVICE_CLOSE_COVER, service_payload
+                    domain, CoverService.CLOSE, service_payload
                 )
             elif msg.payload == DEFAULT_PAYLOAD_STOP:
                 await self._hass.services.async_call(
-                    domain, SERVICE_STOP_COVER, service_payload
+                    domain, CoverService.STOP, service_payload
                 )
             else:
                 self.command_error(command, msg.payload, entity)
         elif command == COMMAND_SET_POSITION:
-            service_payload[ATTR_POSITION] = msg.payload
+            service_payload[CoverServiceArgument.POSITION] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_COVER_POSITION, service_payload
+                domain, CoverService.SET_POSITION, service_payload
             )
         elif command == COMMAND_SET_TILT:
-            service_payload[ATTR_TILT_POSITION] = msg.payload
+            service_payload[CoverServiceArgument.TILT_POSITION] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_COVER_TILT_POSITION, service_payload
+                domain, CoverService.SET_TILT_POSITION, service_payload
             )

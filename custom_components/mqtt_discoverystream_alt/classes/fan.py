@@ -3,13 +3,11 @@
 import logging
 
 from homeassistant.components.fan import (
-    SERVICE_OSCILLATE,
-    SERVICE_SET_DIRECTION,
-    SERVICE_SET_PERCENTAGE,
-    SERVICE_SET_PRESET_MODE,
     FanEntityCapabilityAttribute,
     FanEntityFeature,
     FanEntityStateAttribute,
+    FanService,
+    FanServiceArgument,
 )
 from homeassistant.components.mqtt import CONF_COMMAND_TOPIC
 from homeassistant.components.mqtt.fan import (
@@ -35,8 +33,6 @@ from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     Platform,
@@ -164,40 +160,38 @@ class DiscoveryItem(DiscoveryEntity):
         if command == COMMAND_SET:
             if msg.payload == STATE_ON:
                 await self._hass.services.async_call(
-                    domain, SERVICE_TURN_ON, service_payload
+                    domain, FanService.TURN_ON, service_payload
                 )
             elif msg.payload == STATE_OFF:
                 await self._hass.services.async_call(
-                    domain, SERVICE_TURN_OFF, service_payload
+                    domain, FanService.TURN_OFF, service_payload
                 )
             else:
                 self.command_error(command, msg.payload, entity)
 
         elif command == COMMAND_DIRECTION:
-            service_payload[FanEntityStateAttribute.DIRECTION] = msg.payload
+            service_payload[FanServiceArgument.DIRECTION] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_DIRECTION, service_payload
+                domain, FanService.SET_DIRECTION, service_payload
             )
         elif command == COMMAND_OSCILLATION:
-            service_payload[FanEntityStateAttribute.OSCILLATING] = msg.payload
+            service_payload[FanServiceArgument.OSCILLATING] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_OSCILLATE, service_payload
+                domain, FanService.OSCILLATE, service_payload
             )
         elif command == COMMAND_PERCENTAGE:
             state_obj = self._hass.states.get(entity_id)
-            if pct_step := state_obj.attributes.get(
-                FanEntityStateAttribute.PERCENTAGE_STEP
-            ):
-                service_payload[FanEntityStateAttribute.PERCENTAGE] = (
+            if pct_step := state_obj.attributes.get(FanServiceArgument.PERCENTAGE_STEP):
+                service_payload[FanServiceArgument.PERCENTAGE] = (
                     int(msg.payload) * pct_step
                 )
             else:
-                service_payload[FanEntityStateAttribute.PERCENTAGE] = msg.payload
+                service_payload[FanServiceArgument.PERCENTAGE] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_PERCENTAGE, service_payload
+                domain, FanService.SET_PERCENTAGE, service_payload
             )
         elif command == COMMAND_PRESET:
-            service_payload[FanEntityStateAttribute.PRESET_MODE] = msg.payload
+            service_payload[FanServiceArgument.PRESET_MODE] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_PRESET_MODE, service_payload
+                domain, FanService.SET_PRESET_MODE, service_payload
             )

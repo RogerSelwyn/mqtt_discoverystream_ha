@@ -5,6 +5,7 @@ import logging
 
 from homeassistant.components import mqtt
 from homeassistant.const import ATTR_STATE
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.json import JSONEncoder
 
 from ..const import ATTR_ATTRIBUTES, SUPPORTED_ENTITY_TYPE_COMMANDS
@@ -16,7 +17,9 @@ _LOGGER = logging.getLogger(__name__)
 class DiscoveryEntity:
     """Base discovery entity class."""
 
-    def __init__(self, hass, publish_retain, platform, publish_state=True):
+    def __init__(
+        self, hass: HomeAssistant, publish_retain, platform, publish_state=True
+    ) -> None:
         """Initialise the climate class."""
         self._hass = hass
         self._publish_retain = publish_retain

@@ -11,9 +11,9 @@ from homeassistant.components.mqtt.update import (  # pylint: disable=home-assis
     CONF_TITLE,
 )
 from homeassistant.components.update import (
-    SERVICE_INSTALL,
     UpdateEntityFeature,
     UpdateEntityStateAttribute,
+    UpdateService,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -103,5 +103,5 @@ class DiscoveryItem(DiscoveryEntity):
         }
         if command == COMMAND_INSTALL:
             await self._hass.services.async_call(
-                domain, SERVICE_INSTALL, service_payload
+                domain, UpdateService.INSTALL, service_payload
             )

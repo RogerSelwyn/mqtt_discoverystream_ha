@@ -6,6 +6,7 @@ import logging
 from homeassistant.components.lock import (
     LockEntityFeature,
     LockEntityStateAttribute,
+    LockService,
     LockState,
 )
 from homeassistant.components.mqtt.const import (  # pylint: disable=home-assistant-component-root-import
@@ -22,14 +23,7 @@ from homeassistant.components.mqtt.const import (  # pylint: disable=home-assist
     DEFAULT_PAYLOAD_OPEN,
     DEFAULT_PAYLOAD_UNLOCK,
 )
-from homeassistant.const import (
-    ATTR_ENTITY_ID,
-    ATTR_SUPPORTED_FEATURES,
-    SERVICE_LOCK,
-    SERVICE_OPEN,
-    SERVICE_UNLOCK,
-    Platform,
-)
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, Platform
 
 from ..const import COMMAND_ACTION, COMMAND_CODE, COMMAND_SET
 from ..helpers.base_entity import DiscoveryEntity
@@ -82,15 +76,15 @@ class DiscoveryItem(DiscoveryEntity):
                 service_payload[COMMAND_CODE] = payload[COMMAND_CODE]
             if payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_OPEN:
                 await self._hass.services.async_call(
-                    domain, SERVICE_OPEN, service_payload
+                    domain, LockService.OPEN, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_LOCK:
                 await self._hass.services.async_call(
-                    domain, SERVICE_LOCK, service_payload
+                    domain, LockService.LOCK, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_UNLOCK:
                 await self._hass.services.async_call(
-                    domain, SERVICE_UNLOCK, service_payload
+                    domain, LockService.UNLOCK, service_payload
                 )
             else:
                 self.command_error(command, msg.payload, entity)

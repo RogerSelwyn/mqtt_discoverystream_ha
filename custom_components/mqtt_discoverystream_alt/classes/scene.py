@@ -3,13 +3,8 @@
 import logging
 
 from homeassistant.components.mqtt.const import CONF_COMMAND_TOPIC  # pylint: disable=home-assistant-component-root-import
-from homeassistant.const import (
-    ATTR_ENTITY_ID,
-    CONF_PAYLOAD_ON,
-    SERVICE_TURN_ON,
-    STATE_ON,
-    Platform,
-)
+from homeassistant.components.scene import SceneService
+from homeassistant.const import ATTR_ENTITY_ID, CONF_PAYLOAD_ON, STATE_ON, Platform
 
 from ..const import COMMAND_SET
 from ..helpers.base_entity import DiscoveryEntity
@@ -39,5 +34,5 @@ class DiscoveryItem(DiscoveryEntity):
 
         if msg.payload == STATE_ON:
             await self._hass.services.async_call(
-                domain, SERVICE_TURN_ON, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
+                domain, SceneService.TURN_ON, {ATTR_ENTITY_ID: f"{domain}.{entity}"}
             )

@@ -13,12 +13,11 @@ from homeassistant.components.mqtt.vacuum import (  # pylint: disable=home-assis
     STRING_TO_SERVICE,
 )
 from homeassistant.components.vacuum import (
-    ATTR_PARAMS,
-    SERVICE_SEND_COMMAND,
-    SERVICE_SET_FAN_SPEED,
     VacuumEntityCapabilityAttribute,
     VacuumEntityFeature,
     VacuumEntityStateAttribute,
+    VacuumService,
+    VacuumServiceArgument,
 )
 from homeassistant.const import (
     ATTR_BATTERY_LEVEL,
@@ -124,16 +123,16 @@ class DiscoveryItem(DiscoveryEntity):
                 self.command_error(command, msg.payload, entity)
 
         elif command == COMMAND_SET_FAN_SPEED:
-            service_payload[VacuumEntityStateAttribute.FAN_SPEED] = msg.payload
+            service_payload[VacuumServiceArgument.FAN_SPEED] = msg.payload
             await self._hass.services.async_call(
-                domain, SERVICE_SET_FAN_SPEED, service_payload
+                domain, VacuumService.SET_FAN_SPEED, service_payload
             )
         elif command == COMMAND_SEND:
             payload_json = json.loads(msg.payload)
             service_payload[ATTR_COMMAND] = payload_json[ATTR_COMMAND]
             del payload_json[ATTR_COMMAND]
-            service_payload[ATTR_PARAMS] = payload_json
+            service_payload[VacuumServiceArgument.PARAMS] = payload_json
 
             await self._hass.services.async_call(
-                domain, SERVICE_SEND_COMMAND, service_payload
+                domain, VacuumService.SEND_COMMAND, service_payload
             )

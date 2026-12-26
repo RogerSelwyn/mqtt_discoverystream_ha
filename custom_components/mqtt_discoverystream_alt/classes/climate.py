@@ -3,17 +3,12 @@
 import logging
 
 from homeassistant.components.climate import (
-    ATTR_HVAC_MODE,
     PRESET_NONE,
-    SERVICE_SET_FAN_MODE,
-    SERVICE_SET_HUMIDITY,
-    SERVICE_SET_HVAC_MODE,
-    SERVICE_SET_PRESET_MODE,
-    SERVICE_SET_SWING_MODE,
-    SERVICE_SET_TEMPERATURE,
     ClimateEntityCapabilityAttribute,
     ClimateEntityFeature,
     ClimateEntityStateAttribute,
+    ClimateService,
+    ClimateServiceArgument,
 )
 from homeassistant.components.mqtt.climate import (  # pylint: disable=home-assistant-component-root-import
     CONF_ACTION_TOPIC,
@@ -51,8 +46,6 @@ from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
@@ -95,7 +88,7 @@ class DiscoveryItem(DiscoveryEntity):
         add_config_command(config, entity_info, CONF_MODE_COMMAND_TOPIC, COMMAND_MODE)
         add_config_command(config, entity_info, CONF_POWER_COMMAND_TOPIC, COMMAND_SET)
         config[CONF_MODE_LIST] = attributes[ClimateEntityCapabilityAttribute.HVAC_MODES]
-        config[CONF_MODE_STATE_TOPIC] = build_topic(ATTR_HVAC_MODE)
+        config[CONF_MODE_STATE_TOPIC] = build_topic(ClimateServiceArgument.HVAC_MODE)
         if ClimateEntityCapabilityAttribute.PRESET_MODES in attributes:
             preset_modes = attributes[ClimateEntityCapabilityAttribute.PRESET_MODES]
             if PRESET_NONE in preset_modes:
@@ -228,7 +221,9 @@ class DiscoveryItem(DiscoveryEntity):
         payload = new_state.state
         if payload == STATE_UNAVAILABLE:
             payload = STATE_OFF
-        await self._async_mqtt_publish(ATTR_HVAC_MODE, payload, mybase)
+        await self._async_mqtt_publish(
+            ClimateServiceArgument.HVAC_MODE, payload, mybase
+        )
 
     async def _async_handle_message(self, msg):
         """Handle a message for a switch."""
@@ -243,30 +238,28 @@ class DiscoveryItem(DiscoveryEntity):
         }
         service_name = None
         if command == COMMAND_MODE:
-            service_payload[ATTR_HVAC_MODE] = msg.payload
-            service_name = SERVICE_SET_HVAC_MODE
+            service_payload[ClimateServiceArgument.HVAC_MODE] = msg.payload
+            service_name = ClimateService.SET_HVAC_MODE
         elif command == COMMAND_PRESET:
-            service_payload[ClimateEntityStateAttribute.PRESET_MODE] = msg.payload
-            service_name = SERVICE_SET_PRESET_MODE
+            service_payload[ClimateServiceArgument.PRESET_MODE] = msg.payload
+            service_name = ClimateService.SET_PRESET_MODE
         elif command == COMMAND_TEMPERATURE:
-            service_payload[ClimateEntityStateAttribute.TARGET_TEMPERATURE] = (
-                msg.payload
-            )
-            service_name = SERVICE_SET_TEMPERATURE
+            service_payload[ClimateServiceArgument.TEMPERATURE] = msg.payload
+            service_name = ClimateService.SET_TEMPERATURE
         elif command == COMMAND_FAN:
-            service_payload[ClimateEntityStateAttribute.FAN_MODE] = msg.payload
-            service_name = SERVICE_SET_FAN_MODE
+            service_payload[ClimateServiceArgument.FAN_MODE] = msg.payload
+            service_name = ClimateService.SET_FAN_MODE
         elif command == COMMAND_SWING:
-            service_payload[ClimateEntityStateAttribute.SWING_MODE] = msg.payload
-            service_name = SERVICE_SET_SWING_MODE
+            service_payload[ClimateServiceArgument.SWING_MODE] = msg.payload
+            service_name = ClimateService.SET_SWING_MODE
         elif command == COMMAND_HUMIDITY:
-            service_payload[ClimateEntityStateAttribute.TARGET_HUMIDITY] = msg.payload
-            service_name = SERVICE_SET_HUMIDITY
+            service_payload[ClimateServiceArgument.HUMIDITY] = msg.payload
+            service_name = ClimateService.SET_HUMIDITY
         elif command == COMMAND_SET:
             if msg.payload == STATE_ON:
-                service_name = SERVICE_TURN_ON
+                service_name = ClimateService.TURN_ON
             elif msg.payload == STATE_OFF:
-                service_name = SERVICE_TURN_OFF
+                service_name = ClimateService.TURN_OFF
             else:
                 self.command_error(command, msg.payload, entity)
         await self._hass.services.async_call(domain, service_name, service_payload)

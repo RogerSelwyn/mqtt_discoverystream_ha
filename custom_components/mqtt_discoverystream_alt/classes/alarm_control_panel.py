@@ -6,6 +6,7 @@ import logging
 from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelEntityFeature,
     AlarmControlPanelEntityStateAttribute,
+    AlarmControlPanelService,
 )
 from homeassistant.components.mqtt.const import (  # pylint: disable=home-assistant-component-root-import
     CONF_CODE_ARM_REQUIRED,
@@ -28,13 +29,6 @@ from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_SUPPORTED_FEATURES,
     CONF_CODE,
-    SERVICE_ALARM_ARM_AWAY,
-    SERVICE_ALARM_ARM_CUSTOM_BYPASS,
-    SERVICE_ALARM_ARM_HOME,
-    SERVICE_ALARM_ARM_NIGHT,
-    SERVICE_ALARM_ARM_VACATION,
-    SERVICE_ALARM_DISARM,
-    SERVICE_ALARM_TRIGGER,
     Platform,
 )
 
@@ -107,31 +101,33 @@ class DiscoveryItem(DiscoveryEntity):
                 service_payload[COMMAND_CODE] = payload[COMMAND_CODE]
             if payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_ARM_HOME:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_ARM_HOME, service_payload
+                    domain, AlarmControlPanelService.ALARM_ARM_HOME, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_ARM_AWAY:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_ARM_AWAY, service_payload
+                    domain, AlarmControlPanelService.ALARM_ARM_AWAY, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_ARM_CUSTOM_BYPASS:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_ARM_CUSTOM_BYPASS, service_payload
+                    domain,
+                    AlarmControlPanelService.ALARM_ARM_CUSTOM_BYPASS,
+                    service_payload,
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_ARM_VACATION:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_ARM_VACATION, service_payload
+                    domain, AlarmControlPanelService.ALARM_ARM_VACATION, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_ARM_NIGHT:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_ARM_NIGHT, service_payload
+                    domain, AlarmControlPanelService.ALARM_ARM_NIGHT, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_DISARM:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_DISARM, service_payload
+                    domain, AlarmControlPanelService.ALARM_DISARM, service_payload
                 )
             elif payload[COMMAND_ACTION] == DEFAULT_PAYLOAD_TRIGGER:
                 await self._hass.services.async_call(
-                    domain, SERVICE_ALARM_TRIGGER, service_payload
+                    domain, AlarmControlPanelService.ALARM_TRIGGER, service_payload
                 )
             else:
                 self.command_error(command, msg.payload, entity)

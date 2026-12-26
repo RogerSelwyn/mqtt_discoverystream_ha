@@ -12,13 +12,10 @@ from homeassistant.components.mqtt.valve import (  # pylint: disable=home-assist
     DEFAULT_PAYLOAD_OPEN,
 )
 from homeassistant.components.valve import (
-    ATTR_POSITION,
-    SERVICE_CLOSE_VALVE,
-    SERVICE_OPEN_VALVE,
-    SERVICE_SET_VALVE_POSITION,
-    SERVICE_STOP_VALVE,
     ValveEntityFeature,
     ValveEntityStateAttribute,
+    ValveService,
+    ValveServiceArgument,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -90,14 +87,14 @@ class DiscoveryItem(DiscoveryEntity):
         service_name = None
         if command == COMMAND_SET:
             if msg.payload == DEFAULT_PAYLOAD_OPEN:
-                service_name = SERVICE_OPEN_VALVE
+                service_name = ValveService.OPEN_VALVE
             elif msg.payload == DEFAULT_PAYLOAD_CLOSE:
-                service_name = SERVICE_CLOSE_VALVE
+                service_name = ValveService.CLOSE_VALVE
             elif msg.payload == DEFAULT_PAYLOAD_STOP:
-                service_name = SERVICE_STOP_VALVE
+                service_name = ValveService.STOP_VALVE
             elif msg.payload.isdigit():
-                service_name = SERVICE_SET_VALVE_POSITION
-                service_payload[ATTR_POSITION] = msg.payload
+                service_name = ValveService.SET_VALVE_POSITION
+                service_payload[ValveServiceArgument.POSITION] = msg.payload
             else:
                 self.command_error(command, msg.payload, entity)
                 return

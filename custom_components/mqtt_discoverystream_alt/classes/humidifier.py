@@ -3,11 +3,11 @@
 import logging
 
 from homeassistant.components.humidifier import (
-    SERVICE_SET_HUMIDITY,
-    SERVICE_SET_MODE,
     HumidifierEntityCapabilityAttribute,
     HumidifierEntityFeature,
     HumidifierEntityStateAttribute,
+    HumidifierService,
+    HumidifierServiceArgument,
 )
 from homeassistant.components.mqtt import CONF_COMMAND_TOPIC
 from homeassistant.components.mqtt.humidifier import (
@@ -25,8 +25,6 @@ from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     Platform,
@@ -114,16 +112,16 @@ class DiscoveryItem(DiscoveryEntity):
         service_name = None
         if command == COMMAND_SET:
             if msg.payload == STATE_ON:
-                service_name = SERVICE_TURN_ON
+                service_name = HumidifierService.TURN_ON
             elif msg.payload == STATE_OFF:
-                service_name = SERVICE_TURN_OFF
+                service_name = HumidifierService.TURN_OFF
             else:
                 self.command_error(command, msg.payload, entity)
                 return
         elif command == COMMAND_MODE:
-            service_payload[HumidifierEntityStateAttribute.MODE] = msg.payload
-            service_name = SERVICE_SET_MODE
+            service_payload[HumidifierServiceArgument.MODE] = msg.payload
+            service_name = HumidifierService.SET_MODE
         elif command == COMMAND_HUMIDITY:
-            service_payload[HumidifierEntityStateAttribute.HUMIDITY] = msg.payload
-            service_name = SERVICE_SET_HUMIDITY
+            service_payload[HumidifierServiceArgument.HUMIDITY] = msg.payload
+            service_name = HumidifierService.SET_HUMIDITY
         await self._hass.services.async_call(domain, service_name, service_payload)

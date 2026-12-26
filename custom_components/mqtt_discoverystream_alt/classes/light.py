@@ -4,11 +4,12 @@ import json
 import logging
 
 from homeassistant.components.light import (
-    ATTR_TRANSITION,
     ColorMode,
     LightEntityCapabilityAttribute,
     LightEntityFeature,
     LightEntityStateAttribute,
+    LightService,
+    LightServiceArgument,
 )
 from homeassistant.components.mqtt.const import (  # pylint: disable=home-assistant-component-root-import
     CONF_COMMAND_TOPIC,
@@ -21,8 +22,6 @@ from homeassistant.const import (
     CONF_BRIGHTNESS,
     CONF_COLOR_TEMP,
     CONF_EFFECT,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_ON,
     Platform,
 )
@@ -156,45 +155,47 @@ class DiscoveryItem(DiscoveryEntity):
         service_payload = {
             ATTR_ENTITY_ID: f"{domain}.{entity}",
         }
-        if ATTR_TRANSITION in payload_json:
-            service_payload[ATTR_TRANSITION] = payload_json[ATTR_TRANSITION]
+        if LightServiceArgument.TRANSITION in payload_json:
+            service_payload[LightServiceArgument.TRANSITION] = payload_json[
+                LightServiceArgument.TRANSITION
+            ]
 
         if payload_json[ATTR_STATE] == STATE_CAPITAL_ON:
-            if LightEntityStateAttribute.BRIGHTNESS in payload_json:
-                service_payload[LightEntityStateAttribute.BRIGHTNESS] = payload_json[
-                    LightEntityStateAttribute.BRIGHTNESS
+            if LightServiceArgument.BRIGHTNESS in payload_json:
+                service_payload[LightServiceArgument.BRIGHTNESS] = payload_json[
+                    LightServiceArgument.BRIGHTNESS
                 ]
             if CONF_COLOR_TEMP in payload_json:
-                service_payload[LightEntityStateAttribute.COLOR_TEMP_KELVIN] = (
-                    payload_json[CONF_COLOR_TEMP]
-                )
+                service_payload[LightServiceArgument.COLOR_TEMP_KELVIN] = payload_json[
+                    CONF_COLOR_TEMP
+                ]
             if ATTR_COLOR in payload_json:
                 if ATTR_H in payload_json[ATTR_COLOR]:
-                    service_payload[LightEntityStateAttribute.HS_COLOR] = [
+                    service_payload[LightServiceArgument.HS_COLOR] = [
                         payload_json[ATTR_COLOR][ATTR_H],
                         payload_json[ATTR_COLOR][ATTR_S],
                     ]
                 if ATTR_X in payload_json[ATTR_COLOR]:
-                    service_payload[LightEntityStateAttribute.XY_COLOR] = [
+                    service_payload[LightServiceArgument.XY_COLOR] = [
                         payload_json[ATTR_COLOR][ATTR_X],
                         payload_json[ATTR_COLOR][ATTR_Y],
                     ]
                 if ATTR_R in payload_json[ATTR_COLOR]:
-                    service_payload[LightEntityStateAttribute.RGB_COLOR] = [
+                    service_payload[LightServiceArgument.RGB_COLOR] = [
                         payload_json[ATTR_COLOR][ATTR_R],
                         payload_json[ATTR_COLOR][ATTR_G],
                         payload_json[ATTR_COLOR][ATTR_B],
                     ]
-            if LightEntityStateAttribute.EFFECT in payload_json:
-                service_payload[LightEntityStateAttribute.EFFECT] = payload_json[
-                    LightEntityStateAttribute.EFFECT
+            if LightServiceArgument.EFFECT in payload_json:
+                service_payload[LightServiceArgument.EFFECT] = payload_json[
+                    LightServiceArgument.EFFECT
                 ]
             await self._hass.services.async_call(
-                domain, SERVICE_TURN_ON, service_payload
+                domain, LightService.TURN_ON, service_payload
             )
         elif payload_json[ATTR_STATE] == STATE_CAPITAL_OFF:
             await self._hass.services.async_call(
-                domain, SERVICE_TURN_OFF, service_payload
+                domain, LightService.TURN_OFF, service_payload
             )
         else:
             _LOGGER.error(

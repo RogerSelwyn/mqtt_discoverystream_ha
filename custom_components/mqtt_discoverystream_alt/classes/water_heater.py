@@ -16,20 +16,17 @@ from homeassistant.components.mqtt.water_heater import (  # pylint: disable=home
     CONF_TEMPERATURE_UNIT,
 )
 from homeassistant.components.water_heater import (
-    SERVICE_SET_OPERATION_MODE,
-    SERVICE_SET_TEMPERATURE,
     WaterHeaterCapabilityAttribute,
     WaterHeaterEntityFeature,
+    WaterHeaterService,
+    WaterHeaterServiceArgument,
     WaterHeaterStateAttribute,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_SUPPORTED_FEATURES,
-    ATTR_TEMPERATURE,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     Platform,
@@ -67,7 +64,9 @@ class DiscoveryItem(DiscoveryEntity):
             add_config_command(
                 config, entity_info, CONF_TEMP_COMMAND_TOPIC, COMMAND_TEMPERATURE
             )
-        config[CONF_TEMP_STATE_TOPIC] = build_topic(ATTR_TEMPERATURE)
+        config[CONF_TEMP_STATE_TOPIC] = build_topic(
+            WaterHeaterStateAttribute.TEMPERATURE
+        )
         add_config_command(config, entity_info, CONF_POWER_COMMAND_TOPIC, COMMAND_SET)
         config[CONF_MODE_LIST] = attributes[
             WaterHeaterCapabilityAttribute.OPERATION_LIST
@@ -96,7 +95,7 @@ class DiscoveryItem(DiscoveryEntity):
             WaterHeaterStateAttribute.TARGET_TEMP_HIGH,
         )
         await self.async_publish_attribute_if_exists(
-            new_state, mybase, ATTR_TEMPERATURE
+            new_state, mybase, WaterHeaterStateAttribute.TEMPERATURE
         )
 
         await super().async_publish_state(new_state, mybase)
@@ -122,16 +121,16 @@ class DiscoveryItem(DiscoveryEntity):
         service_name = None
 
         if command == COMMAND_MODE:
-            service_payload[WaterHeaterStateAttribute.OPERATION_MODE] = msg.payload
-            service_name = SERVICE_SET_OPERATION_MODE
+            service_payload[WaterHeaterServiceArgument.OPERATION_MODE] = msg.payload
+            service_name = WaterHeaterService.SET_OPERATION_MODE
         elif command == COMMAND_TEMPERATURE:
-            service_payload[ATTR_TEMPERATURE] = msg.payload
-            service_name = SERVICE_SET_TEMPERATURE
+            service_payload[WaterHeaterServiceArgument.TEMPERATURE] = msg.payload
+            service_name = WaterHeaterService.SET_TEMPERATURE
         elif command == COMMAND_SET:
             if msg.payload == STATE_ON:
-                service_name = SERVICE_TURN_ON
+                service_name = WaterHeaterService.TURN_ON
             elif msg.payload == STATE_OFF:
-                service_name = SERVICE_TURN_OFF
+                service_name = WaterHeaterService.TURN_OFF
             else:
                 self.command_error(command, msg.payload, entity)
         await self._hass.services.async_call(domain, service_name, service_payload)

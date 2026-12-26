@@ -10,11 +10,10 @@ from homeassistant.components.mqtt.siren import (  # pylint: disable=home-assist
     CONF_SUPPORT_VOLUME_SET,
 )
 from homeassistant.components.siren import (
-    ATTR_DURATION,
-    ATTR_TONE,
-    ATTR_VOLUME_LEVEL,
     SirenEntityCapabilityAttribute,
     SirenEntityFeature,
+    SirenService,
+    SirenServiceArgument,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -22,8 +21,6 @@ from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
     CONF_PAYLOAD_OFF,
     CONF_PAYLOAD_ON,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     Platform,
@@ -66,12 +63,18 @@ class DiscoveryItem(DiscoveryEntity):
         """Build the state for a siren."""
         await super().async_publish_state(new_state, mybase)
         state = {ATTR_STATE: new_state.state}
-        if ATTR_DURATION in new_state.attributes:
-            state[ATTR_DURATION] = new_state.attributes[ATTR_DURATION]
-        if ATTR_TONE in new_state.attributes:
-            state[ATTR_TONE] = new_state.attributes[ATTR_TONE]
-        if ATTR_VOLUME_LEVEL in new_state.attributes:
-            state[ATTR_VOLUME_LEVEL] = new_state.attributes[ATTR_VOLUME_LEVEL]
+        if SirenServiceArgument.DURATION in new_state.attributes:
+            state[SirenServiceArgument.DURATION] = new_state.attributes[
+                SirenServiceArgument.DURATION
+            ]
+        if SirenServiceArgument.TONE in new_state.attributes:
+            state[SirenServiceArgument.TONE] = new_state.attributes[
+                SirenServiceArgument.TONE
+            ]
+        if SirenServiceArgument.VOLUME_LEVEL in new_state.attributes:
+            state[SirenServiceArgument.VOLUME_LEVEL] = new_state.attributes[
+                SirenServiceArgument.VOLUME_LEVEL
+            ]
         await self._async_mqtt_publish(ATTR_STATE, state, mybase, True)
 
     async def _async_handle_message(self, msg):
@@ -90,14 +93,20 @@ class DiscoveryItem(DiscoveryEntity):
         if command == COMMAND_SET:
             payload = json.loads(msg.payload)
             if payload[ATTR_STATE] == STATE_ON:
-                service_name = SERVICE_TURN_ON
-                if ATTR_DURATION in payload:
-                    service_payload[ATTR_DURATION] = payload[ATTR_DURATION]
-                if ATTR_TONE in payload:
-                    service_payload[ATTR_TONE] = payload[ATTR_TONE]
-                if ATTR_VOLUME_LEVEL in payload:
-                    service_payload[ATTR_VOLUME_LEVEL] = payload[ATTR_VOLUME_LEVEL]
+                service_name = SirenService.TURN_ON
+                if SirenServiceArgument.DURATION in payload:
+                    service_payload[SirenServiceArgument.DURATION] = payload[
+                        SirenServiceArgument.DURATION
+                    ]
+                if SirenServiceArgument.TONE in payload:
+                    service_payload[SirenServiceArgument.TONE] = payload[
+                        SirenServiceArgument.TONE
+                    ]
+                if SirenServiceArgument.VOLUME_LEVEL in payload:
+                    service_payload[SirenServiceArgument.VOLUME_LEVEL] = payload[
+                        SirenServiceArgument.VOLUME_LEVEL
+                    ]
             else:
-                service_name = SERVICE_TURN_OFF
+                service_name = SirenService.TURN_OFF
 
         await self._hass.services.async_call(domain, service_name, service_payload)

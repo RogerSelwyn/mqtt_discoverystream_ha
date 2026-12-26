@@ -4,6 +4,7 @@
   "after_dependencies": ["tag"],
   "categories": ["diy_makers"],
   "codeowners": ["@rogerselwyn"],
+  "connectivity": ["mqtt"],
   "dependencies": ["mqtt"],
   "documentation": "https://github.com/RogerSelwyn/mqtt_discoverystream_ha",
   "integration_type": "hub",

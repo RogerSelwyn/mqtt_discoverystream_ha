@@ -2,13 +2,7 @@
 
 import logging
 
-from homeassistant.components.lawn_mower import (
-    SERVICE_DOCK,
-    SERVICE_PAUSE,
-    SERVICE_START_MOWING,
-    SERVICE_STOP,
-    LawnMowerEntityFeature,
-)
+from homeassistant.components.lawn_mower import LawnMowerEntityFeature, LawnMowerService
 from homeassistant.components.mqtt.const import CONF_STATE_TOPIC  # pylint: disable=home-assistant-component-root-import
 from homeassistant.components.mqtt.lawn_mower import (  # pylint: disable=home-assistant-component-root-import
     CONF_ACTIVITY_STATE_TOPIC,
@@ -28,7 +22,12 @@ from ..const import COMMAND_SET
 from ..helpers.base_entity import DiscoveryEntity
 from ..utils import EntityInfo, add_config_command, build_topic
 
-SERVICE_LIST = [SERVICE_DOCK, SERVICE_PAUSE, SERVICE_START_MOWING, SERVICE_STOP]
+SERVICE_LIST = [
+    LawnMowerService.DOCK,
+    LawnMowerService.PAUSE,
+    LawnMowerService.START_MOWING,
+    LawnMowerService.STOP,
+]
 
 _LOGGER = logging.getLogger(__name__)
 
